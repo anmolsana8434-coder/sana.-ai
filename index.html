@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sana.ai</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at top,#102c49,#030711 65%);
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
+min-height:100vh;
+padding:25px 18px;
+}
+h1{
+color:#00eaff;
+font-size:38px;
+letter-spacing:3px;
+margin-top:25px;
+text-shadow:0 0 18px #00dfff;
+}
+.subtitle{color:#a8cbdc}
+.circle{
+width:190px;height:190px;
+border:3px solid #00eaff;
+border-radius:50%;
+margin:45px auto 25px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:75px;
+box-shadow:0 0 25px #00cfff, inset 0 0 25px #006c99;
+animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+from{box-shadow:0 0 15px #00cfff}
+to{box-shadow:0 0 40px #00cfff}
+}
+button{
+background:#00d9ff;
+color:#00121d;
+border:0;
+border-radius:30px;
+padding:15px 25px;
+font-size:17px;
+font-weight:bold;
+margin:8px;
+}
+#result{
+background:#10233a;
+border:1px solid #087b9d;
+border-radius:15px;
+padding:20px;
+margin-top:25px;
+min-height:90px;
+line-height:1.6;
+}
+input{
+width:75%;
+padding:14px;
+border-radius:25px;
+border:1px solid #00dfff;
+background:#101e31;
+color:white;
+font-size:16px;
+}
+.small{font-size:12px;color:#8ba9bc;margin-top:30px}
+</style>
+</head>
+<body>
+
+<h1>SANA.AI</h1>
+<p class="subtitle">Your Personal AI Assistant ❤️</p>
+
+<div class="circle">🤖</div>
+
+<p id="status">Hello! I am Sana. Talk to me.</p>
+
+<button onclick="listen()">🎤 Speak to Sana</button>
+
+<div id="result">
+Namaste! Main Sana hoon. Aapki personal assistant.
+</div>
+
+<br><br>
+
+<input id="message" placeholder="Type your message...">
+<button onclick="sendMessage()">Send</button>
+
+<p class="small">SANA.AI • PERSONAL VOICE ASSISTANT</p>
+
+<script>
+function speak(text){
+document.getElementById("result").innerText=text;
+
+if(!window.speechSynthesis){
+return;
+}
+
+speechSynthesis.cancel();
+
+let speech=new SpeechSynthesisUtterance(text);
+speech.lang="hi-IN";
+
+let voices=speechSynthesis.getVoices();
+let hindiVoice=voices.find(v=>v.lang==="hi-IN");
+
+if(hindiVoice){
+speech.voice=hindiVoice;
+}
+
+speech.rate=0.95;
+speech.pitch=1.15;
+speechSynthesis.speak(speech);
+}
+
+function reply(command){
+command=command.toLowerCase();
+
+if(command.includes("hello")||command.includes("namaste")){
+speak("Namaste! Kaise ho aap?");
+}
+else if(command.includes("time")||command.includes("समय")){
+speak("Abhi samay hai "+new Date().toLocaleTimeString("hi-IN"));
+}
+else if(command.includes("date")||command.includes("तारीख")){
+speak("Aaj ki tareekh hai "+new Date().toLocaleDateString("hi-IN"));
+}
+else if(command.includes("your name")||command.includes("naam")){
+speak("Mera naam Sana hai. Main aapki personal assistant hoon.");
+}
+else if(command.includes("how are you")){
+speak("Main bilkul theek hoon. Aap kaise hain?");
+}
+else if(command.includes("thank")){
+speak("Aapka swagat hai!");
+}
+else{
+speak("Aapne kaha "+command+". Main abhi seekh rahi hoon.");
+}
+}
+
+function listen(){
+const Recognition=window.SpeechRecognition||
+window.webkitSpeechRecognition;
+
+if(!Recognition){
+speak("Voice recognition ke liye Chrome browser try karein.");
+return;
+}
+
+let rec=new Recognition();
+rec.lang="hi-IN";
+rec.onstart=()=>{
+document.getElementById("status").innerText="Sana is listening...";
+};
+
+rec.onresult=(event)=>{
+let command=event.results[0][0].transcript;
+document.getElementById("status").innerText="You said: "+command;
+reply(command);
+};
+
+rec.onerror=()=>{
+speak("Mujhe aapki awaaz nahi mili. Dobara try karein.");
+};
+
+rec.start();
+}
+
+function sendMessage(){
+let msg=document.getElementById("message").value.trim();
+
+if(!msg)return;
+
+document.getElementById("message").value="";
+reply(msg);
+}
+</script>
+
+</body>
+</html>
